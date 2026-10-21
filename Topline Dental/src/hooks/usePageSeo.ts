@@ -13,16 +13,12 @@ const upsertMeta = (selector: string, attrs: Record<string, string>) => {
   let meta = document.head.querySelector<HTMLMetaElement>(selector);
   if (!meta) {
     meta = document.createElement("meta");
-    Object.entries(attrs).forEach(([key, value]) => {
-      meta.setAttribute(key, value);
-    });
     document.head.appendChild(meta);
-    return meta;
   }
 
-  Object.entries(attrs).forEach(([key, value]) => {
-    meta?.setAttribute(key, value);
-  });
+  for (const [key, value] of Object.entries(attrs)) {
+    meta.setAttribute(key, value);
+  }
 
   return meta;
 };

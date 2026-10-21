@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent
+} from "react";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { Circle, Group, Layer, Line, Rect, Stage, Text } from "react-konva";
@@ -669,6 +677,24 @@ export default function LayoutStudio() {
     addItem(rawType, point.x, point.y);
   };
 
+  const onCanvasShellKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (!armedType) {
+        return;
+      }
+
+      if (event.key !== "Enter" && event.key !== " ") {
+        return;
+      }
+
+      event.preventDefault();
+      const centerX = roomRect.x + roomRect.width / 2;
+      const centerY = roomRect.y + roomRect.height / 2;
+      addItem(armedType, centerX, centerY);
+    },
+    [addItem, armedType, roomRect]
+  );
+
   const onStagePointerDown = (
     event: KonvaEventObject<MouseEvent | TouchEvent | PointerEvent>
   ) => {
@@ -1020,8 +1046,12 @@ export default function LayoutStudio() {
             <div
               className="layout-stage-shell"
               ref={canvasWrapRef}
+              role="region"
+              tabIndex={0}
+              aria-label="Clinic floor plan canvas"
               onDrop={onCanvasDrop}
               onDragOver={(event) => event.preventDefault()}
+              onKeyDown={onCanvasShellKeyDown}
             >
               {showCanvasEmptyState && (
                 <div className="layout-stage-empty-state" aria-live="polite">

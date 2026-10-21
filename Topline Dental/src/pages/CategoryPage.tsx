@@ -6,7 +6,6 @@ import {
   productCategorySidebarLinks,
   type ProductCatalogSection
 } from "../data/productCatalog";
-import { usePageSeo } from "../hooks/usePageSeo";
 import NotFound from "./NotFound";
 
 type SortOption = "featured" | "az" | "price";
@@ -26,29 +25,17 @@ const getBrandInitials = (name: string) =>
 
 export default function CategoryPage() {
   const { categorySlug } = useParams();
-
-  if (!categorySlug) {
-    return <NotFound />;
-  }
-
-  const category = getProductCategoryBySlug(categorySlug);
-  if (!category) {
-    return <NotFound />;
-  }
-
-  const families = getProductFamiliesForCategory(category.slug);
-  const seoDescription = `${category.intro} Browse subcategories, featured brands, selection guidance, and product families for quotation support.`;
-  usePageSeo({
-    title: `${category.title} | Topline Dental Concept Malaysia`,
-    description: seoDescription.slice(0, 160),
-    path: `/products/${category.slug}`
-  });
-
+  const category = categorySlug ? getProductCategoryBySlug(categorySlug) : null;
+  const families = category ? getProductFamiliesForCategory(category.slug) : [];
   const [search, setSearch] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const deferredSearch = useDeferredValue(search);
+
+  if (!categorySlug || !category) {
+    return <NotFound />;
+  }
 
   const whyMatters = getSection(category.sections, "why-matters");
   const shopByType = getSection(category.sections, "shop-by-type");

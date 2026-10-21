@@ -55,7 +55,8 @@ export default function Home() {
           loop
           playsInline
           preload="metadata"
-          aria-hidden="true"
+          role="presentation"
+          tabIndex={-1}
         >
           <source src="/hero-background.mp4" type="video/mp4" />
         </video>

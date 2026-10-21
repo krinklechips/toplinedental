@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
   enquiryOptions,
   clinicSizeOptions,
@@ -26,7 +27,7 @@ export default function Contact() {
     message: "",
     company_website: ""
   });
-  const [status, setStatus] = useState({ sending: false, ok: false });
+  const [draftOpened, setDraftOpened] = useState(false);
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -50,26 +51,19 @@ export default function Contact() {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (form.company_website) return;
-    setStatus({ sending: true, ok: false });
-    setTimeout(() => {
-      setStatus({ sending: false, ok: true });
-      setForm({
-        enquiryType: "",
-        companyName: "",
-        role: "",
-        name: "",
-        email: "",
-        phone: "",
-        clinicSize: "",
-        location: "",
-        budget: "",
-        timeline: "",
-        preferredContact: "",
-        equipmentFocus: [],
-        message: "",
-        company_website: ""
-      });
-    }, 600);
+    const details = [
+      ["Name", form.name], ["Email", form.email], ["Phone", form.phone],
+      ["Clinic / Company", form.companyName], ["Role", form.role],
+      ["Location", form.location], ["Clinic size", form.clinicSize],
+      ["Budget", form.budget], ["Timeline", form.timeline],
+      ["Preferred contact", form.preferredContact],
+      ["Equipment / materials", form.equipmentFocus.join(", ")]
+    ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
+    const body = [...details, "", form.message].join("\n");
+    window.location.href = `mailto:carey@toplinedc.com?subject=${encodeURIComponent(
+      `Website enquiry: ${form.enquiryType}`
+    )}&body=${encodeURIComponent(body)}`;
+    setDraftOpened(true);
   };
 
   return (
@@ -124,7 +118,6 @@ export default function Contact() {
         </div>
 
         <div className="form-card contact-form-card">
-          {!status.ok ? (
             <form onSubmit={handleSubmit} className="form-stack form-stack--compact">
               <input
                 type="text"
@@ -166,6 +159,7 @@ export default function Contact() {
                       value={form.name}
                       onChange={handleChange}
                       required
+                      autoComplete="name"
                       placeholder="Your full name"
                       className="form-input"
                     />
@@ -179,6 +173,7 @@ export default function Contact() {
                       value={form.email}
                       onChange={handleChange}
                       required
+                      autoComplete="email"
                       placeholder="you@clinic.com"
                       className="form-input"
                     />
@@ -194,6 +189,7 @@ export default function Contact() {
                       name="phone"
                       value={form.phone}
                       onChange={handleChange}
+                      autoComplete="tel"
                       placeholder="+60 12-345 6789"
                       className="form-input"
                     />
@@ -315,10 +311,15 @@ export default function Contact() {
 
                 <div className="form-field">
                   <div className="contact-focus-head">
-                    <label>Equipment / Materials Focus</label>
-                    <p className="form-helper">Select any that apply.</p>
+                    <p id="equipmentFocusLabel">Equipment / Materials Focus</p>
+                    <p id="equipmentFocusHelp" className="form-helper">Select any that apply.</p>
                   </div>
-                  <div className="contact-focus-grid" role="group" aria-label="Equipment or materials focus">
+                  <div
+                    className="contact-focus-grid"
+                    role="group"
+                    aria-labelledby="equipmentFocusLabel"
+                    aria-describedby="equipmentFocusHelp"
+                  >
                     {equipmentFocusOptions.map((option) => {
                       const isSelected = form.equipmentFocus.includes(option);
                       return (
@@ -358,26 +359,22 @@ export default function Contact() {
               </div>
 
               <div className="form-actions">
-                <p className="form-note">By submitting, you agree to our privacy policy.</p>
-                <button className="button primary" type="submit" disabled={status.sending}>
-                  {status.sending ? "Sending..." : "Send message"}
+                <p className="form-note">
+                  Opens your email app with these details. Review and send your enquiry there.
+                  See our <Link to="/privacy">privacy policy</Link>.
+                </p>
+                <button className="button primary" type="submit">
+                  Prepare email enquiry
                 </button>
               </div>
+              {draftOpened && (
+                <p className="enquiry-feedback" role="status">
+                  Your email app was requested. Your enquiry has not been sent by this website.
+                  If no draft appeared, email <a href="mailto:carey@toplinedc.com">carey@toplinedc.com</a>
+                  {" "}or call <a href="tel:+60169090913">+60 16-909 0913</a>. Your details remain above.
+                </p>
+              )}
             </form>
-          ) : (
-            <div className="form-success">
-              <div className="success-icon">✓</div>
-              <h3>Thanks, your request has been received.</h3>
-              <p>We will follow up within one business day to confirm scope and next steps.</p>
-              <button
-                className="button ghost"
-                type="button"
-                onClick={() => setStatus({ sending: false, ok: false })}
-              >
-                Send another
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </section>
