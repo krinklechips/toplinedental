@@ -1,8 +1,10 @@
+import { useDentalContent } from "../hooks/useDentalContent";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProcessSection } from "./Process";
 
 export default function Home() {
+  const copy = useDentalContent().content?.pages.find((page) => page.page === "/");
   const coreClinicalSystems = [
     {
       title: "Operatories",
@@ -64,11 +66,8 @@ export default function Home() {
           <div className="hero">
             <div className="hero-content">
               <p className="eyebrow">Dental Equipment Partner</p>
-              <h1>Modern dental equipment for clinics that demand precision.</h1>
-              <p className="hero-body">
-                We supply advanced chair systems, imaging, and sterilization technology so
-                your team can deliver confident, efficient care.
-              </p>
+              <h1>{copy?.heading ?? 'Modern dental equipment for clinics that demand precision.'}</h1>
+              <p className="hero-body">{copy?.introduction ?? 'We supply advanced chair systems, imaging, and sterilization technology so your team can deliver confident, efficient care.'}</p>
               <div className="hero-actions">
                 <Link className="button primary" to="/contact">
                   Request a Quote
